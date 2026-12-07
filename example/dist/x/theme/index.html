@@ -37,9 +37,9 @@
 	--site-color-warning:                        #f59e0b;
 	--site-color-warning-hover:                  color-mix(in oklab, var(--site-color-warning), black 10%);
 	--site-color-warning-active:                 color-mix(in oklab, var(--site-color-warning), black 20%);
-	--site-color-warning-foreground:             #ffffff;
-	--site-color-warning-foreground-hover:       #ffffff;
-	--site-color-warning-foreground-active:      #ffffff;
+	--site-color-warning-foreground:             #000000;
+	--site-color-warning-foreground-hover:       #000000;
+	--site-color-warning-foreground-active:      #000000;
 
 	--site-color-success:                        #059669;
 	--site-color-success-hover:                  color-mix(in oklab, var(--site-color-success), black 10%);
@@ -47,6 +47,13 @@
 	--site-color-success-foreground:             #ffffff;
 	--site-color-success-foreground-hover:       #ffffff;
 	--site-color-success-foreground-active:      #ffffff;
+
+	--site-color-info:                           #57709f;
+	--site-color-info-hover:                     color-mix(in oklab, var(--site-color-info), black 10%);
+	--site-color-info-active:                    color-mix(in oklab, var(--site-color-info), black 20%);
+	--site-color-info-foreground:                #ffffff;
+	--site-color-info-foreground-hover:          #ffffff;
+	--site-color-info-foreground-active:         #ffffff;
 
 	--site-color-surface-primary:                color-mix(in srgb, var(--site-color-primary) 15%, var(--site-color-background));
 	--site-color-surface-primary-foreground:     color-mix(in srgb, var(--site-color-primary), black 50%);
@@ -63,6 +70,9 @@
 	--site-color-surface-success:                color-mix(in srgb, var(--site-color-success) 15%, var(--site-color-background));
 	--site-color-surface-success-foreground:     color-mix(in srgb, var(--site-color-success), black 50%);
 	--site-color-surface-success-border:         color-mix(in srgb, var(--site-color-success) 30%, var(--site-color-background));
+	--site-color-surface-info:                   color-mix(in srgb, var(--site-color-info) 15%, var(--site-color-background));
+	--site-color-surface-info-foreground:        color-mix(in srgb, var(--site-color-info), black 50%);
+	--site-color-surface-info-border:            color-mix(in srgb, var(--site-color-info) 30%, var(--site-color-background));
 	--site-color-surface:                        #e4e4e7;
 	--site-color-surface-hover:                  color-mix(in oklab, var(--site-color-surface), var(--site-color-foreground) 10%);
 	--site-color-surface-active:                 color-mix(in oklab, var(--site-color-surface), var(--site-color-foreground) 20%);
@@ -86,15 +96,15 @@
 	--site-color-muted:                          #f4f4f5;
 	--site-color-muted-hover:                    color-mix(in oklab, var(--site-color-muted), var(--site-color-foreground) 10%);
 	--site-color-muted-active:                   color-mix(in oklab, var(--site-color-muted), var(--site-color-foreground) 20%);
-	--site-color-muted-foreground:               #71717a;
-	--site-color-muted-foreground-hover:         #71717a;
-	--site-color-muted-foreground-active:        #71717a;
+	--site-color-muted-foreground:               #52525b;
+	--site-color-muted-foreground-hover:         #52525b;
+	--site-color-muted-foreground-active:        #52525b;
 
 	--site-color-foreground:                     #18181b;
 	--site-color-foreground-hover:               #18181b;
 	--site-color-foreground-active:              #18181b;
 
-	--site-color-border:                         #d4d4d8;
+	--site-color-border:                         rgba(24, 24, 27, 0.15);
 	--site-color-border-hover:                   color-mix(in oklab, var(--site-color-border), var(--site-color-foreground) 10%);
 	--site-color-border-active:                  color-mix(in oklab, var(--site-color-border), var(--site-color-foreground) 20%);
 
@@ -102,9 +112,9 @@
 	--site-color-input-hover:                    #fafafa;
 	--site-color-input-active:                   color-mix(in oklab, var(--site-color-input), var(--site-color-foreground) 20%);
 
-	--site-color-ring:                           color-mix(in srgb, #8b5cf6 20%, transparent);
-	--site-color-ring-hover:                     color-mix(in srgb, #8b5cf6 20%, transparent);
-	--site-color-ring-active:                    color-mix(in srgb, #8b5cf6 20%, transparent);
+	--site-color-ring:                           rgba(139, 92, 246, 0.2);
+	--site-color-ring-hover:                     rgba(139, 92, 246, 0.2);
+	--site-color-ring-active:                    rgba(139, 92, 246, 0.2);
 
 	--bs-body-bg:                                var(--site-color-background);
 
@@ -133,6 +143,8 @@
 
 	--bs-success:                                var(--site-color-success);
 
+	--bs-info:                                   var(--site-color-info);
+
 	--bs-secondary-color:                        var(--site-color-muted-foreground);
 
 	--bs-secondary-bg:                           var(--site-color-muted);
@@ -145,14 +157,14 @@
 a { color: var(--bs-link-color); }
 a:hover { color: var(--bs-link-hover-color); }
 :root.dark {
-	--site-color-primary:                        #a78bfa;
+	--site-color-primary:                        #8b5cf6;
 	--site-color-primary-hover:                  color-mix(in oklab, var(--site-color-primary), white 10%);
 	--site-color-primary-active:                 color-mix(in oklab, var(--site-color-primary), white 20%);
 	--site-color-primary-foreground:             #ffffff;
 	--site-color-primary-foreground-hover:       #ffffff;
 	--site-color-primary-foreground-active:      #ffffff;
 
-	--site-color-accent:                         #fb7185;
+	--site-color-accent:                         #f43f5e;
 	--site-color-accent-hover:                   color-mix(in oklab, var(--site-color-accent), white 10%);
 	--site-color-accent-active:                  color-mix(in oklab, var(--site-color-accent), white 20%);
 	--site-color-accent-foreground:              #ffffff;
@@ -176,9 +188,16 @@ a:hover { color: var(--bs-link-hover-color); }
 	--site-color-success:                        #10b981;
 	--site-color-success-hover:                  color-mix(in oklab, var(--site-color-success), white 10%);
 	--site-color-success-active:                 color-mix(in oklab, var(--site-color-success), white 20%);
-	--site-color-success-foreground:             #ffffff;
-	--site-color-success-foreground-hover:       #ffffff;
-	--site-color-success-foreground-active:      #ffffff;
+	--site-color-success-foreground:             #000000;
+	--site-color-success-foreground-hover:       #000000;
+	--site-color-success-foreground-active:      #000000;
+
+	--site-color-info:                           #6b88b8;
+	--site-color-info-hover:                     color-mix(in oklab, var(--site-color-info), white 10%);
+	--site-color-info-active:                    color-mix(in oklab, var(--site-color-info), white 20%);
+	--site-color-info-foreground:                #ffffff;
+	--site-color-info-foreground-hover:          #ffffff;
+	--site-color-info-foreground-active:         #ffffff;
 
 	--site-color-surface-primary:                color-mix(in srgb, var(--site-color-primary) 15%, var(--site-color-background));
 	--site-color-surface-primary-foreground:     color-mix(in srgb, var(--site-color-primary), white 50%);
@@ -195,18 +214,21 @@ a:hover { color: var(--bs-link-hover-color); }
 	--site-color-surface-success:                color-mix(in srgb, var(--site-color-success) 15%, var(--site-color-background));
 	--site-color-surface-success-foreground:     color-mix(in srgb, var(--site-color-success), white 50%);
 	--site-color-surface-success-border:         color-mix(in srgb, var(--site-color-success) 30%, var(--site-color-background));
+	--site-color-surface-info:                   color-mix(in srgb, var(--site-color-info) 15%, var(--site-color-background));
+	--site-color-surface-info-foreground:        color-mix(in srgb, var(--site-color-info), white 50%);
+	--site-color-surface-info-border:            color-mix(in srgb, var(--site-color-info) 30%, var(--site-color-background));
 	--site-color-surface:                        #27272a;
 	--site-color-surface-hover:                  color-mix(in oklab, var(--site-color-surface), var(--site-color-foreground) 10%);
 	--site-color-surface-active:                 color-mix(in oklab, var(--site-color-surface), var(--site-color-foreground) 20%);
-	--site-color-surface-foreground:             #a1a1aa;
-	--site-color-surface-foreground-hover:       #a1a1aa;
-	--site-color-surface-foreground-active:      #a1a1aa;
+	--site-color-surface-foreground:             #e4e4e7;
+	--site-color-surface-foreground-hover:       #e4e4e7;
+	--site-color-surface-foreground-active:      #e4e4e7;
 	--site-color-surface-1:                      #3f3f46;
 	--site-color-surface-1-hover:                color-mix(in oklab, var(--site-color-surface-1), var(--site-color-foreground) 10%);
 	--site-color-surface-1-active:               color-mix(in oklab, var(--site-color-surface-1), var(--site-color-foreground) 20%);
-	--site-color-surface-1-foreground:           #d4d4d8;
-	--site-color-surface-1-foreground-hover:     #d4d4d8;
-	--site-color-surface-1-foreground-active:    #d4d4d8;
+	--site-color-surface-1-foreground:           #f4f4f5;
+	--site-color-surface-1-foreground-hover:     #f4f4f5;
+	--site-color-surface-1-foreground-active:    #f4f4f5;
 
 	--site-color-background:                     #09090b;
 	--site-color-background-hover:               #09090b;
@@ -218,15 +240,15 @@ a:hover { color: var(--bs-link-hover-color); }
 	--site-color-muted:                          #18181b;
 	--site-color-muted-hover:                    color-mix(in oklab, var(--site-color-muted), var(--site-color-foreground) 10%);
 	--site-color-muted-active:                   color-mix(in oklab, var(--site-color-muted), var(--site-color-foreground) 20%);
-	--site-color-muted-foreground:               #71717a;
-	--site-color-muted-foreground-hover:         #71717a;
-	--site-color-muted-foreground-active:        #71717a;
+	--site-color-muted-foreground:               #d4d4d8;
+	--site-color-muted-foreground-hover:         #d4d4d8;
+	--site-color-muted-foreground-active:        #d4d4d8;
 
 	--site-color-foreground:                     #fafafa;
 	--site-color-foreground-hover:               #fafafa;
 	--site-color-foreground-active:              #fafafa;
 
-	--site-color-border:                         #3f3f46;
+	--site-color-border:                         rgba(250, 250, 250, 0.15);
 	--site-color-border-hover:                   color-mix(in oklab, var(--site-color-border), var(--site-color-foreground) 10%);
 	--site-color-border-active:                  color-mix(in oklab, var(--site-color-border), var(--site-color-foreground) 20%);
 
@@ -234,9 +256,9 @@ a:hover { color: var(--bs-link-hover-color); }
 	--site-color-input-hover:                    #18181b;
 	--site-color-input-active:                   color-mix(in oklab, var(--site-color-input), var(--site-color-foreground) 20%);
 
-	--site-color-ring:                           color-mix(in srgb, #a78bfa 25%, transparent);
-	--site-color-ring-hover:                     color-mix(in srgb, #a78bfa 25%, transparent);
-	--site-color-ring-active:                    color-mix(in srgb, #a78bfa 25%, transparent);
+	--site-color-ring:                           rgba(167, 139, 250, 0.25);
+	--site-color-ring-hover:                     rgba(167, 139, 250, 0.25);
+	--site-color-ring-active:                    rgba(167, 139, 250, 0.25);
 
 	--bs-body-bg:                                var(--site-color-background);
 
@@ -245,7 +267,7 @@ a:hover { color: var(--bs-link-hover-color); }
 	--bs-body-color:                             var(--site-color-background-foreground);
 
 	--bs-body-color-rgb:                         250, 250, 250;
-	--bs-link-color-rgb:                         167, 139, 250;
+	--bs-link-color-rgb:                         139, 92, 246;
 
 	--bs-link-color:                             var(--site-color-primary);
 
@@ -265,6 +287,8 @@ a:hover { color: var(--bs-link-hover-color); }
 
 	--bs-success:                                var(--site-color-success);
 
+	--bs-info:                                   var(--site-color-info);
+
 	--bs-secondary-color:                        var(--site-color-muted-foreground);
 
 	--bs-secondary-bg:                           var(--site-color-muted);
@@ -275,7 +299,112 @@ a:hover { color: var(--bs-link-hover-color); }
 }
 
 :root.dark a { color: var(--bs-link-color); }
-:root.dark a:hover { color: var(--bs-link-hover-color); }</style>
+:root.dark a:hover { color: var(--bs-link-hover-color); }
+
+@supports not (color: color-mix(in oklab, red, blue)) {
+	:root {
+		--site-color-primary-hover:                  #6b31ce;
+		--site-color-primary-active:                 #5a28b0;
+
+		--site-color-accent-hover:                   #d43551;
+		--site-color-accent-active:                  #b52c44;
+
+		--site-color-destructive-hover:              #bf2020;
+		--site-color-destructive-active:             #a31919;
+
+		--site-color-warning-hover:                  #d58908;
+		--site-color-warning-active:                 #b67406;
+
+		--site-color-success-hover:                  #04825a;
+		--site-color-success-active:                 #036e4c;
+
+		--site-color-info-hover:                     #4b608a;
+		--site-color-info-active:                    #3e5175;
+
+		--site-color-surface-primary:                #e7ddf8;
+		--site-color-surface-primary-foreground:     #3e1d77;
+		--site-color-surface-primary-border:         #d4c0f6;
+		--site-color-surface-accent:                 #f9dee3;
+		--site-color-surface-accent-foreground:      #7a202f;
+		--site-color-surface-accent-border:          #f8c2cb;
+		--site-color-surface-destructive:            #f5dada;
+		--site-color-surface-destructive-foreground: #6e1313;
+		--site-color-surface-destructive-border:     #f1baba;
+		--site-color-surface-warning:                #f9ecd6;
+		--site-color-surface-warning-foreground:     #7b4f06;
+		--site-color-surface-warning-border:         #f8deb2;
+		--site-color-surface-success:                #d5ebe4;
+		--site-color-surface-success-foreground:     #034b35;
+		--site-color-surface-success-border:         #b0dcce;
+		--site-color-surface-info:                   #e2e5ec;
+		--site-color-surface-info-foreground:        #2c3850;
+		--site-color-surface-info-border:            #c9d1df;
+		--site-color-surface-hover:                  #cdcdd0;
+		--site-color-surface-active:                 #b6b6b9;
+		--site-color-surface-1-hover:                #bfbfc3;
+		--site-color-surface-1-active:               #aaaaae;
+
+		--site-color-muted-hover:                    #dbdbdc;
+		--site-color-muted-active:                   #c2c2c4;
+
+		--site-color-border-hover:                   rgba(24, 24, 27, 0.235);
+		--site-color-border-active:                  rgba(24, 24, 27, 0.32);
+
+		--site-color-input-active:                   #cbcbcc;
+	}
+
+	:root.dark {
+		--site-color-primary-hover:                  #956ff8;
+		--site-color-primary-active:                 #9f81fb;
+
+		--site-color-accent-hover:                   #f8596d;
+		--site-color-accent-active:                  #fc6f7d;
+
+		--site-color-destructive-hover:              #f45c57;
+		--site-color-destructive-active:             #f8716a;
+
+		--site-color-warning-hover:                  #fcc64c;
+		--site-color-warning-active:                 #fccd66;
+
+		--site-color-success-hover:                  #43c08d;
+		--site-color-success-active:                 #5fc899;
+
+		--site-color-info-hover:                     #7994bf;
+		--site-color-info-active:                    #879fc7;
+
+		--site-color-surface-primary:                #1c152e;
+		--site-color-surface-primary-foreground:     #c5aefb;
+		--site-color-surface-primary-border:         #302252;
+		--site-color-surface-accent:                 #2c1117;
+		--site-color-surface-accent-foreground:      #fa9faf;
+		--site-color-surface-accent-border:          #501924;
+		--site-color-surface-destructive:            #2c1214;
+		--site-color-surface-destructive-foreground: #f7a2a2;
+		--site-color-surface-destructive-border:     #4e1b1c;
+		--site-color-surface-warning:                #2d240f;
+		--site-color-surface-warning-foreground:     #fddf92;
+		--site-color-surface-warning-border:         #524012;
+		--site-color-surface-success:                #0a231d;
+		--site-color-surface-success-foreground:     #88dcc0;
+		--site-color-surface-success-border:         #0b3e2e;
+		--site-color-surface-info:                   #181c25;
+		--site-color-surface-info-foreground:        #b5c3dc;
+		--site-color-surface-info-border:            #262f3f;
+		--site-color-surface-hover:                  #39393c;
+		--site-color-surface-active:                 #4c4c4e;
+		--site-color-surface-1-hover:                #4f5056;
+		--site-color-surface-1-active:               #616167;
+
+		--site-color-muted-hover:                    #2a2a2d;
+		--site-color-muted-active:                   #3e3e41;
+
+		--site-color-border-hover:                   rgba(250, 250, 250, 0.235);
+		--site-color-border-active:                  rgba(250, 250, 250, 0.32);
+
+		--site-color-input-active:                   #303032;
+	}
+}
+</style>
 		<style>
 			body {
 				padding: 2rem;

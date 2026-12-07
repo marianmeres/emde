@@ -31,9 +31,9 @@
 	--t-color-accent:                         #f59e0b;
 	--t-color-accent-hover:                   color-mix(in oklab, var(--t-color-accent), black 10%);
 	--t-color-accent-active:                  color-mix(in oklab, var(--t-color-accent), black 20%);
-	--t-color-accent-foreground:              #ffffff;
-	--t-color-accent-foreground-hover:        #ffffff;
-	--t-color-accent-foreground-active:       #ffffff;
+	--t-color-accent-foreground:              #000000;
+	--t-color-accent-foreground-hover:        #000000;
+	--t-color-accent-foreground-active:       #000000;
 
 	--t-color-destructive:                    #e11d48;
 	--t-color-destructive-hover:              color-mix(in oklab, var(--t-color-destructive), black 10%);
@@ -45,9 +45,9 @@
 	--t-color-warning:                        #f59e0b;
 	--t-color-warning-hover:                  color-mix(in oklab, var(--t-color-warning), black 10%);
 	--t-color-warning-active:                 color-mix(in oklab, var(--t-color-warning), black 20%);
-	--t-color-warning-foreground:             #ffffff;
-	--t-color-warning-foreground-hover:       #ffffff;
-	--t-color-warning-foreground-active:      #ffffff;
+	--t-color-warning-foreground:             #000000;
+	--t-color-warning-foreground-hover:       #000000;
+	--t-color-warning-foreground-active:      #000000;
 
 	--t-color-success:                        #0d9488;
 	--t-color-success-hover:                  color-mix(in oklab, var(--t-color-success), black 10%);
@@ -55,6 +55,13 @@
 	--t-color-success-foreground:             #ffffff;
 	--t-color-success-foreground-hover:       #ffffff;
 	--t-color-success-foreground-active:      #ffffff;
+
+	--t-color-info:                           #57709f;
+	--t-color-info-hover:                     color-mix(in oklab, var(--t-color-info), black 10%);
+	--t-color-info-active:                    color-mix(in oklab, var(--t-color-info), black 20%);
+	--t-color-info-foreground:                #ffffff;
+	--t-color-info-foreground-hover:          #ffffff;
+	--t-color-info-foreground-active:         #ffffff;
 
 	--t-color-surface-primary:                color-mix(in srgb, var(--t-color-primary) 15%, var(--t-color-background));
 	--t-color-surface-primary-foreground:     color-mix(in srgb, var(--t-color-primary), black 50%);
@@ -71,6 +78,9 @@
 	--t-color-surface-success:                color-mix(in srgb, var(--t-color-success) 15%, var(--t-color-background));
 	--t-color-surface-success-foreground:     color-mix(in srgb, var(--t-color-success), black 50%);
 	--t-color-surface-success-border:         color-mix(in srgb, var(--t-color-success) 30%, var(--t-color-background));
+	--t-color-surface-info:                   color-mix(in srgb, var(--t-color-info) 15%, var(--t-color-background));
+	--t-color-surface-info-foreground:        color-mix(in srgb, var(--t-color-info), black 50%);
+	--t-color-surface-info-border:            color-mix(in srgb, var(--t-color-info) 30%, var(--t-color-background));
 	--t-color-surface:                        #e5e5e5;
 	--t-color-surface-hover:                  color-mix(in oklab, var(--t-color-surface), var(--t-color-foreground) 10%);
 	--t-color-surface-active:                 color-mix(in oklab, var(--t-color-surface), var(--t-color-foreground) 20%);
@@ -94,15 +104,15 @@
 	--t-color-muted:                          #f5f5f5;
 	--t-color-muted-hover:                    color-mix(in oklab, var(--t-color-muted), var(--t-color-foreground) 10%);
 	--t-color-muted-active:                   color-mix(in oklab, var(--t-color-muted), var(--t-color-foreground) 20%);
-	--t-color-muted-foreground:               #737373;
-	--t-color-muted-foreground-hover:         #737373;
-	--t-color-muted-foreground-active:        #737373;
+	--t-color-muted-foreground:               #525252;
+	--t-color-muted-foreground-hover:         #525252;
+	--t-color-muted-foreground-active:        #525252;
 
 	--t-color-foreground:                     #171717;
 	--t-color-foreground-hover:               #171717;
 	--t-color-foreground-active:              #171717;
 
-	--t-color-border:                         #d4d4d4;
+	--t-color-border:                         rgba(23, 23, 23, 0.15);
 	--t-color-border-hover:                   color-mix(in oklab, var(--t-color-border), var(--t-color-foreground) 10%);
 	--t-color-border-active:                  color-mix(in oklab, var(--t-color-border), var(--t-color-foreground) 20%);
 
@@ -110,9 +120,9 @@
 	--t-color-input-hover:                    #fafafa;
 	--t-color-input-active:                   color-mix(in oklab, var(--t-color-input), var(--t-color-foreground) 20%);
 
-	--t-color-ring:                           color-mix(in srgb, #4f46e5 20%, transparent);
-	--t-color-ring-hover:                     color-mix(in srgb, #4f46e5 20%, transparent);
-	--t-color-ring-active:                    color-mix(in srgb, #4f46e5 20%, transparent);
+	--t-color-ring:                           rgba(79, 70, 229, 0.2);
+	--t-color-ring-hover:                     rgba(79, 70, 229, 0.2);
+	--t-color-ring-active:                    rgba(79, 70, 229, 0.2);
 
 	--bs-body-bg:                             var(--t-color-background);
 
@@ -140,6 +150,8 @@
 	--bs-warning:                             var(--t-color-warning);
 
 	--bs-success:                             var(--t-color-success);
+
+	--bs-info:                                var(--t-color-info);
 
 	--bs-secondary-color:                     var(--t-color-muted-foreground);
 
@@ -184,9 +196,16 @@ a:hover { color: var(--bs-link-hover-color); }
 	--t-color-success:                        #14b8a6;
 	--t-color-success-hover:                  color-mix(in oklab, var(--t-color-success), white 10%);
 	--t-color-success-active:                 color-mix(in oklab, var(--t-color-success), white 20%);
-	--t-color-success-foreground:             #ffffff;
-	--t-color-success-foreground-hover:       #ffffff;
-	--t-color-success-foreground-active:      #ffffff;
+	--t-color-success-foreground:             #000000;
+	--t-color-success-foreground-hover:       #000000;
+	--t-color-success-foreground-active:      #000000;
+
+	--t-color-info:                           #6b88b8;
+	--t-color-info-hover:                     color-mix(in oklab, var(--t-color-info), white 10%);
+	--t-color-info-active:                    color-mix(in oklab, var(--t-color-info), white 20%);
+	--t-color-info-foreground:                #ffffff;
+	--t-color-info-foreground-hover:          #ffffff;
+	--t-color-info-foreground-active:         #ffffff;
 
 	--t-color-surface-primary:                color-mix(in srgb, var(--t-color-primary) 15%, var(--t-color-background));
 	--t-color-surface-primary-foreground:     color-mix(in srgb, var(--t-color-primary), white 50%);
@@ -203,18 +222,21 @@ a:hover { color: var(--bs-link-hover-color); }
 	--t-color-surface-success:                color-mix(in srgb, var(--t-color-success) 15%, var(--t-color-background));
 	--t-color-surface-success-foreground:     color-mix(in srgb, var(--t-color-success), white 50%);
 	--t-color-surface-success-border:         color-mix(in srgb, var(--t-color-success) 30%, var(--t-color-background));
+	--t-color-surface-info:                   color-mix(in srgb, var(--t-color-info) 15%, var(--t-color-background));
+	--t-color-surface-info-foreground:        color-mix(in srgb, var(--t-color-info), white 50%);
+	--t-color-surface-info-border:            color-mix(in srgb, var(--t-color-info) 30%, var(--t-color-background));
 	--t-color-surface:                        #404040;
 	--t-color-surface-hover:                  color-mix(in oklab, var(--t-color-surface), var(--t-color-foreground) 10%);
 	--t-color-surface-active:                 color-mix(in oklab, var(--t-color-surface), var(--t-color-foreground) 20%);
-	--t-color-surface-foreground:             #d4d4d4;
-	--t-color-surface-foreground-hover:       #d4d4d4;
-	--t-color-surface-foreground-active:      #d4d4d4;
+	--t-color-surface-foreground:             #e5e5e5;
+	--t-color-surface-foreground-hover:       #e5e5e5;
+	--t-color-surface-foreground-active:      #e5e5e5;
 	--t-color-surface-1:                      #525252;
 	--t-color-surface-1-hover:                color-mix(in oklab, var(--t-color-surface-1), var(--t-color-foreground) 10%);
 	--t-color-surface-1-active:               color-mix(in oklab, var(--t-color-surface-1), var(--t-color-foreground) 20%);
-	--t-color-surface-1-foreground:           #e5e5e5;
-	--t-color-surface-1-foreground-hover:     #e5e5e5;
-	--t-color-surface-1-foreground-active:    #e5e5e5;
+	--t-color-surface-1-foreground:           #f5f5f5;
+	--t-color-surface-1-foreground-hover:     #f5f5f5;
+	--t-color-surface-1-foreground-active:    #f5f5f5;
 
 	--t-color-background:                     #171717;
 	--t-color-background-hover:               #171717;
@@ -226,15 +248,15 @@ a:hover { color: var(--bs-link-hover-color); }
 	--t-color-muted:                          #262626;
 	--t-color-muted-hover:                    color-mix(in oklab, var(--t-color-muted), var(--t-color-foreground) 10%);
 	--t-color-muted-active:                   color-mix(in oklab, var(--t-color-muted), var(--t-color-foreground) 20%);
-	--t-color-muted-foreground:               #a3a3a3;
-	--t-color-muted-foreground-hover:         #a3a3a3;
-	--t-color-muted-foreground-active:        #a3a3a3;
+	--t-color-muted-foreground:               #d4d4d4;
+	--t-color-muted-foreground-hover:         #d4d4d4;
+	--t-color-muted-foreground-active:        #d4d4d4;
 
 	--t-color-foreground:                     #fafafa;
 	--t-color-foreground-hover:               #fafafa;
 	--t-color-foreground-active:              #fafafa;
 
-	--t-color-border:                         #404040;
+	--t-color-border:                         rgba(250, 250, 250, 0.15);
 	--t-color-border-hover:                   color-mix(in oklab, var(--t-color-border), var(--t-color-foreground) 10%);
 	--t-color-border-active:                  color-mix(in oklab, var(--t-color-border), var(--t-color-foreground) 20%);
 
@@ -242,9 +264,9 @@ a:hover { color: var(--bs-link-hover-color); }
 	--t-color-input-hover:                    #262626;
 	--t-color-input-active:                   color-mix(in oklab, var(--t-color-input), var(--t-color-foreground) 20%);
 
-	--t-color-ring:                           color-mix(in srgb, #818cf8 25%, transparent);
-	--t-color-ring-hover:                     color-mix(in srgb, #818cf8 25%, transparent);
-	--t-color-ring-active:                    color-mix(in srgb, #818cf8 25%, transparent);
+	--t-color-ring:                           rgba(129, 140, 248, 0.25);
+	--t-color-ring-hover:                     rgba(129, 140, 248, 0.25);
+	--t-color-ring-active:                    rgba(129, 140, 248, 0.25);
 
 	--bs-body-bg:                             var(--t-color-background);
 
@@ -273,6 +295,8 @@ a:hover { color: var(--bs-link-hover-color); }
 
 	--bs-success:                             var(--t-color-success);
 
+	--bs-info:                                var(--t-color-info);
+
 	--bs-secondary-color:                     var(--t-color-muted-foreground);
 
 	--bs-secondary-bg:                        var(--t-color-muted);
@@ -283,7 +307,112 @@ a:hover { color: var(--bs-link-hover-color); }
 }
 
 :root.dark a { color: var(--bs-link-color); }
-:root.dark a:hover { color: var(--bs-link-hover-color); }</style>
+:root.dark a:hover { color: var(--bs-link-hover-color); }
+
+@supports not (color: color-mix(in oklab, red, blue)) {
+	:root {
+		--t-color-primary-hover:                  #443cc7;
+		--t-color-primary-active:                 #3832aa;
+
+		--t-color-accent-hover:                   #d58908;
+		--t-color-accent-active:                  #b67406;
+
+		--t-color-destructive-hover:              #c4183d;
+		--t-color-destructive-active:             #a71333;
+
+		--t-color-warning-hover:                  #d58908;
+		--t-color-warning-active:                 #b67406;
+
+		--t-color-success-hover:                  #0a8075;
+		--t-color-success-active:                 #076d63;
+
+		--t-color-info-hover:                     #4b608a;
+		--t-color-info-active:                    #3e5175;
+
+		--t-color-surface-primary:                #e5e3fb;
+		--t-color-surface-primary-foreground:     #282373;
+		--t-color-surface-primary-border:         #cac8f7;
+		--t-color-surface-accent:                 #fef0da;
+		--t-color-surface-accent-foreground:      #7b4f06;
+		--t-color-surface-accent-border:          #fce2b6;
+		--t-color-surface-destructive:            #fbdde4;
+		--t-color-surface-destructive-foreground: #710f24;
+		--t-color-surface-destructive-border:     #f6bbc8;
+		--t-color-surface-warning:                #fef0da;
+		--t-color-surface-warning-foreground:     #7b4f06;
+		--t-color-surface-warning-border:         #fce2b6;
+		--t-color-surface-success:                #dbefed;
+		--t-color-surface-success-foreground:     #074a44;
+		--t-color-surface-success-border:         #b6dfdb;
+		--t-color-surface-info:                   #e6eaf1;
+		--t-color-surface-info-foreground:        #2c3850;
+		--t-color-surface-info-border:            #cdd4e2;
+		--t-color-surface-hover:                  #cecece;
+		--t-color-surface-active:                 #b7b7b7;
+		--t-color-surface-1-hover:                #bfbfbf;
+		--t-color-surface-1-active:               #aaaaaa;
+
+		--t-color-muted-hover:                    #dcdcdc;
+		--t-color-muted-active:                   #c3c3c3;
+
+		--t-color-border-hover:                   rgba(23, 23, 23, 0.235);
+		--t-color-border-active:                  rgba(23, 23, 23, 0.32);
+
+		--t-color-input-active:                   #cbcbcb;
+	}
+
+	:root.dark {
+		--t-color-primary-hover:                  #7077f4;
+		--t-color-primary-active:                 #7d87f7;
+
+		--t-color-accent-hover:                   #fcc64c;
+		--t-color-accent-active:                  #fccd66;
+
+		--t-color-destructive-hover:              #f8596d;
+		--t-color-destructive-active:             #fc6f7d;
+
+		--t-color-warning-hover:                  #fcc64c;
+		--t-color-warning-active:                 #fccd66;
+
+		--t-color-success-hover:                  #44bfaf;
+		--t-color-success-active:                 #60c7b7;
+
+		--t-color-info-hover:                     #7994bf;
+		--t-color-info-active:                    #879fc7;
+
+		--t-color-surface-primary:                #222338;
+		--t-color-surface-primary-foreground:     #b1b3f8;
+		--t-color-surface-primary-border:         #2e2f58;
+		--t-color-surface-accent:                 #393019;
+		--t-color-surface-accent-foreground:      #fddf92;
+		--t-color-surface-accent-border:          #5b491b;
+		--t-color-surface-destructive:            #381d22;
+		--t-color-surface-destructive-foreground: #fa9faf;
+		--t-color-surface-destructive-border:     #59232c;
+		--t-color-surface-warning:                #393019;
+		--t-color-surface-warning-foreground:     #fddf92;
+		--t-color-surface-warning-border:         #5b491b;
+		--t-color-surface-success:                #172f2c;
+		--t-color-surface-success-foreground:     #8adcd3;
+		--t-color-surface-success-border:         #164742;
+		--t-color-surface-info:                   #24282f;
+		--t-color-surface-info-foreground:        #b5c3dc;
+		--t-color-surface-info-border:            #303947;
+		--t-color-surface-hover:                  #505050;
+		--t-color-surface-active:                 #616161;
+		--t-color-surface-1-hover:                #616161;
+		--t-color-surface-1-active:               #717171;
+
+		--t-color-muted-hover:                    #383838;
+		--t-color-muted-active:                   #4b4b4b;
+
+		--t-color-border-hover:                   rgba(250, 250, 250, 0.235);
+		--t-color-border-active:                  rgba(250, 250, 250, 0.32);
+
+		--t-color-input-active:                   #3d3d3d;
+	}
+}
+</style>
 <style>
 * { box-sizing: border-box; }
 :root {
@@ -401,7 +530,7 @@ body {
 .l-theme-btn:hover { background: var(--landing-primary); color: var(--landing-primary-fg); }
 </style>
 <script>
-// theme-switch v=59891b8f
+// theme-switch v=675fb090
 (function(){var K="emde-theme",r=document.documentElement;function g(){return r.classList.contains("dark")?"dark":"light"}function s(m){m==="dark"?r.classList.add("dark"):r.classList.remove("dark");try{sessionStorage.setItem(K,m)}catch(e){}document.dispatchEvent(new CustomEvent("emde-theme-change",{detail:{mode:m}}))}try{if(sessionStorage.getItem(K)==="dark")r.classList.add("dark")}catch(e){}globalThis.__emdeTheme={toggle:function(){s(g()==="dark"?"light":"dark")},set:s,get:g}})();
 </script>
 </head>

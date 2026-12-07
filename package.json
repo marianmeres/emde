@@ -1,6 +1,6 @@
 {
   "name": "@marianmeres/emde",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Static site generator that converts a directory tree of index.md files (with YAML frontmatter, EJS/lodash templates, hierarchical layouts and metadata merging) into a directory tree of HTML pages. Provides a CLI and a programmatic API.",
   "license": "MIT",
   "author": "Marian Meres",
