@@ -360,7 +360,7 @@ Returns array of sibling `Page` objects (same parent, excluding current).
 
 ### `sitemap(props, config?)`
 
-Generates hierarchical HTML sitemap with nested `<ul>/<li>/<a>` elements. Each element includes a `data-depth` attribute.
+Generates a hierarchical HTML sitemap with nested `<ul>/<li>/<a>` elements: the whole site on every page, with the current page's link marked `aria-current="page"`. A page nests under its parent page; the pages below a directory without an `index.md` nest under the nearest page above it. Each element includes a `data-depth` attribute (its nesting level).
 
 ```ejs
 <nav><%= _helpers.sitemap(props) %></nav>

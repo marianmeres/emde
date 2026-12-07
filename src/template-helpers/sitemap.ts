@@ -13,43 +13,55 @@ export interface SitemapOpts {
 	aClass: string;
 }
 
-function _children(
-	self: Page,
-	pages: Pages,
-	depth: number,
-	prefix: string,
-	config: Partial<SitemapOpts> = {},
-) {
-	const { ulClass = "", liClass = "", aClass = "" } = config ?? {};
-	let out = "";
-	Object.entries(pages).forEach(([_path, _page]) => {
-		if (self.path === _path) return;
-		if (_page.depth === depth && _page.path.startsWith(prefix)) {
-			if (!out) out += `\n<ul class="${ulClass}" data-depth="${depth}" >`;
-			out += [
-				`\n<li data-depth="${depth}" class="${liClass}">`,
-				`<a href="${relative(
-					self.path,
-					_page.path,
-				)}/" class="${aClass}" data-depth="${depth}" >`,
-				_page.meta.title || _page.path,
-				"</a>",
-				_children(self, pages, depth + 1, _page.path, config),
-				"</li>",
-			].join("");
-		}
-	});
+/**
+ * The path of the nearest page above `path`: its parent page, or a page further up
+ * when a directory in between has no `index.md`. `null` for a top-level page.
+ */
+function _parentPath(path: string, pages: Pages): string | null {
+	let p = path;
+	while (p !== "/") {
+		p = p.slice(0, p.lastIndexOf("/")) || "/";
+		if (pages[p]) return p;
+	}
+	return null;
+}
 
-	if (out) out += `\n</ul>`;
-	return out;
+function _list(
+	self: Page,
+	tree: Map<string | null, [string, Page][]>,
+	parent: string | null,
+	depth: number,
+	config: Partial<SitemapOpts>,
+): string {
+	const { ulClass = "", liClass = "", aClass = "" } = config ?? {};
+	const items = tree.get(parent) ?? [];
+	if (!items.length) return "";
+	let out = `\n<ul class="${ulClass}" data-depth="${depth}" >`;
+	for (const [path, page] of items) {
+		const current = page === self ? ' aria-current="page"' : "";
+		out += [
+			`\n<li data-depth="${depth}" class="${liClass}">`,
+			`<a href="${relative(self.path, page.path)}/" class="${aClass}" data-depth="${depth}"${current} >`,
+			page.meta.title || page.path,
+			"</a>",
+			_list(self, tree, path, depth + 1, config),
+			"</li>",
+		].join("");
+	}
+	return `${out}\n</ul>`;
 }
 
 /**
  * Generates a hierarchical HTML sitemap of all pages.
  *
- * Creates nested `<ul>` / `<li>` / `<a>` structure representing the entire site hierarchy.
- * Links are generated with relative paths from the current page. Each element includes
- * a `data-depth` attribute indicating its level in the hierarchy.
+ * Creates nested `<ul>` / `<li>` / `<a>` structure representing the entire site hierarchy,
+ * the same on every page. Links are generated with relative paths from the current page,
+ * and the current page's link carries `aria-current="page"`. Each element includes a
+ * `data-depth` attribute indicating its nesting level in the list.
+ *
+ * A page nests under its parent page. Where a directory has no `index.md` of its own,
+ * the pages below it nest under the nearest page above it, and without a root
+ * `index.md` the top-level pages form the outermost list.
  *
  * @param props - The template props object
  * @param config - Optional CSS class configuration for generated elements
@@ -73,5 +85,14 @@ function _children(
  * ```
  */
 export function sitemap(props: Props, config: Partial<SitemapOpts> = {}): string {
-	return _children(props.page, props._pages, 0, "/", config);
+	const { page, _pages } = props;
+	// parent path -> its child pages, in `_pages` order
+	const tree = new Map<string | null, [string, Page][]>();
+	for (const [path, p] of Object.entries(_pages)) {
+		const parent = _parentPath(path, _pages);
+		const siblings = tree.get(parent) ?? [];
+		siblings.push([path, p]);
+		tree.set(parent, siblings);
+	}
+	return _list(page, tree, null, 0, config);
 }
