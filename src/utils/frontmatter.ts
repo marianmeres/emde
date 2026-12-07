@@ -1,4 +1,4 @@
-import { parse as parseYaml } from "@std/yaml";
+import { load as parseYaml } from "js-yaml";
 
 /**
  * Result of parsing YAML frontmatter from a markdown file.
@@ -92,7 +92,9 @@ export function parseFrontMatter(
 		.trim();
 
 	try {
-		result.meta = parseYaml(yamlContent) as ParsedFrontMatter["meta"];
+		// js-yaml returns `undefined` for an empty or comment-only document; the
+		// documented "no metadata" value is `null`
+		result.meta = (parseYaml(yamlContent) ?? null) as ParsedFrontMatter["meta"];
 	} catch (e) {
 		if (strict) throw e;
 		result.content = orig;

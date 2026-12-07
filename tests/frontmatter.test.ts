@@ -1,7 +1,8 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import { parseFrontMatter } from "../src/utils/frontmatter.ts";
 
-Deno.test("parse front matter works", () => {
+test("parse front matter works", () => {
 	const md = `
 ---
 foo: bar
@@ -9,13 +10,13 @@ foo: bar
 # baz
     `;
 
-	assertEquals(parseFrontMatter(md), {
+	assert.deepStrictEqual(parseFrontMatter(md), {
 		meta: { foo: "bar" },
 		content: "# baz",
 	});
 });
 
-Deno.test("parse front matter strict by default", () => {
+test("parse front matter strict by default", () => {
 	const md = `
 ---
 foo: bar
@@ -25,10 +26,10 @@ foo: bar
     `;
 
 	// invalid throws by default
-	assertThrows(() => parseFrontMatter(md));
+	assert.throws(() => parseFrontMatter(md));
 
 	// but can be silenced
 	const { content, meta } = parseFrontMatter(md, false);
-	assertEquals(content, md);
-	assertEquals(meta, null);
+	assert.deepStrictEqual(content, md);
+	assert.deepStrictEqual(meta, null);
 });

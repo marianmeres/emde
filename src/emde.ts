@@ -1,29 +1,42 @@
+import { createHash } from "node:crypto";
+import {
+	cpSync,
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, normalize, sep as SEPARATOR } from "node:path";
+import process from "node:process";
+import { pathToFileURL } from "node:url";
 import { ItemCollection } from "@marianmeres/item-collection";
-import { deepMerge } from "@std/collections";
-import { encodeBase64 } from "@std/encoding";
-import { dim, green, red } from "@std/fmt/colors";
-import { copySync, emptyDirSync, ensureDirSync, existsSync, walkSync } from "@std/fs";
-import { isAbsolute, join, normalize, SEPARATOR } from "@std/path";
-import { parse as parseYaml } from "@std/yaml";
+import { load as parseYaml } from "js-yaml";
 import _ from "lodash";
 import { marked } from "marked";
 import { breadcrumbs } from "./template-helpers/breadcrumbs.ts";
 import { children } from "./template-helpers/children.ts";
+import { hreflang } from "./template-helpers/hreflang.ts";
+import { htmlHead } from "./template-helpers/html-head.ts";
+import { htmlShell } from "./template-helpers/html-shell.ts";
+import { jsonLd } from "./template-helpers/json-ld.ts";
 import { qsa } from "./template-helpers/qsa.ts";
 import { reboot } from "./template-helpers/reboot.ts";
 import { relative } from "./template-helpers/relative.ts";
-import { siblings } from "./template-helpers/siblings.ts";
-import { parseFrontMatter } from "./utils/frontmatter.ts";
-import { hreflang } from "./template-helpers/hreflang.ts";
-import { jsonLd } from "./template-helpers/json-ld.ts";
 import { seoMeta } from "./template-helpers/seo.ts";
+import { siblings } from "./template-helpers/siblings.ts";
 import { sitemap } from "./template-helpers/sitemap.ts";
-import { versionHash } from "./template-helpers/version-hash.ts";
-import { tokens, tokensWithReboot } from "./template-helpers/tokens.ts";
 import { theme } from "./template-helpers/theme.ts";
+import { tokens, tokensWithReboot } from "./template-helpers/tokens.ts";
 import { vanilla } from "./template-helpers/vanilla.ts";
-import { htmlHead } from "./template-helpers/html-head.ts";
-import { htmlShell } from "./template-helpers/html-shell.ts";
+import { versionHash } from "./template-helpers/version-hash.ts";
+import { paint } from "./utils/_colors.ts";
+import { deepMerge } from "./utils/_deep-merge.ts";
+import { parseFrontMatter } from "./utils/frontmatter.ts";
 
 /**
  * Configuration options for the emde static site generator.
@@ -285,7 +298,7 @@ export async function emde(
 		throw new TypeError(`Source cannot be located under destination`);
 	}
 
-	if (!existsSync(srcDir, { isDirectory: true })) {
+	if (!statSync(srcDir, { throwIfNoEntry: false })?.isDirectory()) {
 		throw new TypeError(`Source directory not found ("${srcDir}")`);
 	}
 
@@ -307,26 +320,21 @@ export async function emde(
 	// Also we're going to process it all in multiple rounds.
 
 	// 1. start just by blindly copying the source to tempDir
-	const tempDir = Deno.makeTempDirSync({ prefix: "__emde__" });
+	const tempDir = mkdtempSync(join(tmpdir(), "__emde__"));
 
 	try {
-		copySync(srcDir, tempDir, { overwrite: true });
+		_copyDirSync(srcDir, tempDir);
 
 		// 2. collect relevant dir paths info
 		const pageDirs = [];
 		const forbiddenPageDirs = [];
-		for (
-			const dirEntry of walkSync(tempDir, {
-				includeDirs: true,
-				includeFiles: false,
-			})
-		) {
-			const relPath = dirEntry.path.slice(tempDir.length) || SEPARATOR;
-			if (_isValidContentDir(dirEntry.path)) {
+		for (const dirPath of _walkDirsSync(tempDir)) {
+			const relPath = dirPath.slice(tempDir.length) || SEPARATOR;
+			if (_isValidContentDir(dirPath)) {
 				if (_hasHiddenLikeSegment(relPath)) {
-					forbiddenPageDirs.push(dirEntry.path);
+					forbiddenPageDirs.push(dirPath);
 				} else {
-					pageDirs.push(dirEntry.path);
+					pageDirs.push(dirPath);
 				}
 			}
 		}
@@ -341,7 +349,7 @@ export async function emde(
 			const relPath = pageDir.slice(tempDir.length) || SEPARATOR;
 			try {
 				// read actual content
-				const md = Deno.readTextFileSync(join(pageDir, FILENAME_INDEX));
+				const md = _readTextFileSync(join(pageDir, FILENAME_INDEX));
 				const parsed = parseFrontMatter(md);
 				const html = marked.parse(parsed.content, { async: false });
 				const meta = _collectMeta(relPath, tempDir) ?? {};
@@ -352,18 +360,16 @@ export async function emde(
 					content: parsed.content,
 					meta: deepMerge(meta, parsed.meta || {}),
 					html,
-					depth: relPath === SEPARATOR
-						? 0
-						: relPath.split(SEPARATOR).length - 1,
-					parent: relPath === SEPARATOR
-						? null
-						: _normalizeSlash(_removeLastSegment(relPath)),
+					depth:
+						relPath === SEPARATOR ? 0 : relPath.split(SEPARATOR).length - 1,
+					parent:
+						relPath === SEPARATOR
+							? null
+							: _normalizeSlash(_removeLastSegment(relPath)),
 				};
 			} catch (e: any) {
 				errors.push({ relPath, stage: "info", error: e });
-				console.log(red(` ✘ ${relPath} (info stage)`));
-				console.error(red(`   ${e}`));
-				console.debug(dim(e.stack?.split("\n").slice(1).join("\n")));
+				_logPageError(relPath, "info", e);
 			}
 		}
 		// console.log(info);
@@ -424,21 +430,19 @@ export async function emde(
 							theme,
 							htmlHead,
 							htmlShell,
-							...(await _collectHelpers(relPath, tempDir, helpersCache)),
+							...(await _collectHelpers(relPath, srcDir, helpersCache)),
 						},
 					});
 				}
 
 				// actual static file
-				Deno.writeTextFileSync(join(row.path, "index.html"), html);
+				writeFileSync(join(row.path, "index.html"), html);
 				_removeSyncIfExists(join(row.path, FILENAME_INDEX));
 
-				verbose && console.log(green(` ✔ ${relPath}`));
+				verbose && console.log(paint("green", ` ✔ ${relPath}`));
 			} catch (e: any) {
 				errors.push({ relPath, stage: "generation", error: e });
-				console.log(red(` ✘ ${relPath} (generation stage)`));
-				console.error(red(`   ${e}`));
-				console.debug(dim(e.stack?.split("\n").slice(1).join("\n")));
+				_logPageError(relPath, "generation", e);
 			}
 		}
 
@@ -465,14 +469,18 @@ export async function emde(
 		// 7. publish: empty destDir then copy temp contents in.
 		// Preserves destDir's inode (so file-watchers / symlinks / mount points
 		// remain valid), unlike a naive moveSync over an existing dir.
-		ensureDirSync(destDir);
-		emptyDirSync(destDir);
-		copySync(tempDir, destDir, { overwrite: true });
+		mkdirSync(destDir, { recursive: true });
+		for (const name of readdirSync(destDir)) {
+			rmSync(join(destDir, name), { recursive: true });
+		}
+		_copyDirSync(tempDir, destDir);
 
 		// 8. surface per-page failures so callers (CI, scripts) can react
 		if (errors.length) {
 			const summary = errors
-				.map((e) => `  - ${e.relPath} (${e.stage}): ${e.error.message ?? e.error}`)
+				.map(
+					(e) => `  - ${e.relPath} (${e.stage}): ${e.error.message ?? e.error}`,
+				)
 				.join("\n");
 			throw new AggregateError(
 				errors.map((e) => e.error),
@@ -505,14 +513,8 @@ function _getLayout(
 	layoutDirs?: string[],
 ): CallableFunction {
 	const _readLayout = (filename: string) => {
-		try {
-			return _ejsCompile(Deno.readTextFileSync(filename));
-		} catch (error) {
-			if (!(error instanceof Deno.errors.NotFound)) {
-				throw error;
-			}
-		}
-		return null;
+		const ejs = _readTextFileSyncIfExists(filename);
+		return ejs === undefined ? null : _ejsCompile(ejs);
 	};
 
 	// 1. Walk source tree for layout.ejs (user's file always wins).
@@ -539,9 +541,7 @@ function _getLayout(
 		const searched = (layoutDirs ?? []).length
 			? (layoutDirs ?? []).join(", ")
 			: "(no layout directories configured — pass options.layouts)";
-		throw new Error(
-			`Layout "${meta.layout}" not found. Searched: ${searched}`,
-		);
+		throw new Error(`Layout "${meta.layout}" not found. Searched: ${searched}`);
 	}
 
 	// 3. Fallback
@@ -555,10 +555,15 @@ async function _loadHelpersFile(
 	if (cache.has(helpersFile)) return cache.get(helpersFile);
 	let imported: any = null;
 	if (existsSync(helpersFile)) {
-		// Data URI workaround: file:// dynamic imports are restricted on Deno Deploy.
-		// See https://docs.deno.com/deploy/api/dynamic-import/
-		const jsSource = encodeBase64(Deno.readTextFileSync(helpersFile));
-		imported = await import(`data:text/javascript;base64,${jsSource}`);
+		// Imported from where it lives in the source tree, so its own imports resolve as
+		// they would for any module there: packages from the project's node_modules (or
+		// Deno's import map), relative paths next to the file. The content hash in the
+		// query makes every edit a new module URL, so a rebuild in the same process
+		// (watch mode) sees the edited file instead of the cached module.
+		const hash = createHash("sha256").update(readFileSync(helpersFile)).digest("hex");
+		imported = await import(
+			`${pathToFileURL(helpersFile).href}?v=${hash.slice(0, 16)}`
+		);
 	}
 	cache.set(helpersFile, imported);
 	return imported;
@@ -626,16 +631,15 @@ function _hasHiddenLikeSegment(dir: string) {
 
 function _normalize(dir: string): string {
 	dir = normalize(dir);
-	if (!isAbsolute(dir)) dir = join(Deno.cwd(), dir);
+	if (!isAbsolute(dir)) dir = join(process.cwd(), dir);
 	return dir;
 }
 
 function _isDirEmptySync(dir: string): boolean {
 	try {
-		for (const _ of Deno.readDirSync(dir)) return false;
-		return true;
+		return readdirSync(dir).length === 0;
 	} catch (error) {
-		if (error instanceof Deno.errors.NotFound) return true;
+		if (_isNotFound(error)) return true;
 		throw error;
 	}
 }
@@ -646,24 +650,66 @@ function _ejsCompile(ejs: string): CallableFunction {
 
 function _removeSyncIfExists(fileOrDir: string): boolean {
 	try {
-		Deno.removeSync(fileOrDir, { recursive: true });
+		rmSync(fileOrDir, { recursive: true });
 		return true;
 	} catch (error) {
-		if (!(error instanceof Deno.errors.NotFound)) {
+		if (!_isNotFound(error)) {
 			throw error;
 		}
 	}
 	return false;
 }
 
+/** Reads a UTF-8 file; a leading BOM is dropped (TextDecoder), as Deno's reader did. */
+function _readTextFileSync(filename: string): string {
+	return new TextDecoder().decode(readFileSync(filename));
+}
+
 function _readTextFileSyncIfExists(filename: string): string | undefined {
 	try {
-		return Deno.readTextFileSync(filename);
+		return _readTextFileSync(filename);
 	} catch (error) {
-		if (!(error instanceof Deno.errors.NotFound)) {
+		if (!_isNotFound(error)) {
 			throw error;
 		}
 	}
+}
+
+function _isNotFound(error: unknown): boolean {
+	return (error as { code?: unknown } | null)?.code === "ENOENT";
+}
+
+/**
+ * Copies the contents of `src` into the directory `dest` (created if missing).
+ * Symlinks are copied as links with their target verbatim, as `@std/fs` copySync did:
+ * a relative link is not rewritten to an absolute path into the source tree.
+ */
+function _copyDirSync(src: string, dest: string): void {
+	cpSync(src, dest, { recursive: true, force: true, verbatimSymlinks: true });
+}
+
+/**
+ * Yields `root` and every directory below it, depth-first, the entries of each
+ * directory in name order. Symlinks are yielded as they are and never followed, as
+ * `@std/fs` walkSync (`includeFiles: false`) did. The fixed order makes the page order
+ * (and so the order of `children` / `siblings` / `sitemap`) the same on every machine.
+ */
+function* _walkDirsSync(root: string): Generator<string> {
+	yield root;
+	const entries = readdirSync(root, { withFileTypes: true }).sort((a, b) =>
+		a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+	);
+	for (const entry of entries) {
+		const path = join(root, entry.name);
+		if (entry.isSymbolicLink()) yield path;
+		else if (entry.isDirectory()) yield* _walkDirsSync(path);
+	}
+}
+
+function _logPageError(relPath: string, stage: string, e: any): void {
+	console.log(paint("red", ` ✘ ${relPath} (${stage} stage)`));
+	console.error(paint("red", `   ${e}`, process.stderr));
+	console.debug(paint("dim", e?.stack?.split("\n").slice(1).join("\n") ?? ""));
 }
 
 function _parseYamlFileSyncIfExists(filename: string): any {

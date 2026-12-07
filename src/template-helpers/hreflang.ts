@@ -87,9 +87,7 @@ export function hreflang(props: Props, config?: HreflangConfig): string {
 	const { page, _pages } = props || {};
 	const { siteUrl, defaultLocale } = config || {};
 
-	const locales = config?.locales?.length
-		? config.locales
-		: _detectLocales(props);
+	const locales = config?.locales?.length ? config.locales : _detectLocales(props);
 
 	if (locales.length < 2) return "";
 
@@ -111,14 +109,10 @@ export function hreflang(props: Props, config?: HreflangConfig): string {
 		if (!(normalizedCheck in _pages) && !(fullPath in _pages)) continue;
 
 		const href = siteUrl ? `${siteUrl}${fullPath}` : fullPath;
-		tags.push(
-			`<link rel="alternate" hreflang="${locale}" href="${href}" />`,
-		);
+		tags.push(`<link rel="alternate" hreflang="${locale}" href="${href}" />`);
 
 		if (locale === xDefault) {
-			tags.push(
-				`<link rel="alternate" hreflang="x-default" href="${href}" />`,
-			);
+			tags.push(`<link rel="alternate" hreflang="x-default" href="${href}" />`);
 		}
 	}
 

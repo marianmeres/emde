@@ -7,6 +7,7 @@
 Generate a static HTML site from a directory of markdown files.
 
 **Parameters:**
+
 - `srcDir` (string) — Source directory containing markdown content
 - `destDir` (string) — Destination directory for generated HTML
 - `options` (EmdeOptions, optional) — Configuration options
@@ -14,10 +15,12 @@ Generate a static HTML site from a directory of markdown files.
 **Returns:** `Promise<string>` — Path to the generated output directory
 
 **Throws:**
+
 - `TypeError` — If `srcDir` does not exist, if `destDir` equals `srcDir`, if `destDir` is inside `srcDir`, if `srcDir` is inside `destDir`, or if `destDir` is non-empty and `force` is not set.
 - `AggregateError` — If one or more pages fail to parse or render. The error message lists each failed page with its stage (`info` or `generation`) and the underlying error. Built output is still moved to `destDir`; the throw signals partial failure so CI can react.
 
 **Example:**
+
 ```ts
 import { emde } from "@marianmeres/emde";
 
@@ -35,12 +38,18 @@ await emde("./src", "./dist", {
 Extract YAML frontmatter from a markdown string.
 
 **Parameters:**
+
 - `markdown` (string) — Raw markdown string to parse
 - `strict` (boolean, optional) — If `true` (default), throws on YAML parse errors. If `false`, returns original content on errors.
 
-**Returns:** `ParsedFrontMatter`
+**Returns:** `ParsedFrontMatter` (`meta` is `null` when there is no frontmatter or it is empty)
+
+YAML is parsed with [js-yaml](https://github.com/nodeca/js-yaml) 4 (its default schema), the
+same parser emde uses for `meta.yaml`: dates and timestamps become `Date` objects, merge
+keys (`<<`) work.
 
 **Example:**
+
 ```ts
 import { parseFrontMatter } from "@marianmeres/emde";
 
@@ -52,7 +61,7 @@ date: 2024-01-15
 # Content here
 `);
 
-console.log(result.meta);    // { title: "Hello", date: "2024-01-15" }
+console.log(result.meta);    // { title: "Hello", date: Date(2024-01-15T00:00:00.000Z) }
 console.log(result.content); // "# Content here"
 ```
 
@@ -63,12 +72,14 @@ console.log(result.content); // "# Content here"
 Calculate relative path between two page paths.
 
 **Parameters:**
+
 - `fromPath` (string) — Source page path
 - `toPath` (string) — Target page path
 
 **Returns:** `string` — Relative path (e.g., `"../"`, `"../../about"`)
 
 **Example:**
+
 ```ejs
 <a href="<%= _helpers.relative(page.path, '/about') %>/">About</a>
 ```
@@ -78,10 +89,13 @@ Calculate relative path between two page paths.
 ## CLI
 
 ```sh
-deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist [options]
+npx @marianmeres/emde --indir src --outdir dist [options]
+# installed in a project: emde --indir src --outdir dist [options]
+# on Deno:                deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist [options]
 ```
 
 **Flags:**
+
 - `--indir <path>` — Source directory (required)
 - `--outdir <path>` — Destination directory (required)
 - `--force` — Overwrite a non-empty destination directory
@@ -90,11 +104,22 @@ deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist [options]
 - `--layouts <path>` — Layout directory searched by name for `meta.layout`; repeat for multiple paths (priority left → right). emde ships no bundled layouts.
 - `--help`, `-h` — Show help
 
+Without arguments, or without `--indir` / `--outdir`, it prints the usage.
+
+**Exit codes:** `0` success; `1` the build failed (see `emde()` throws); `2` invalid
+arguments: an unknown option, a positional argument or a missing option value (nothing is
+built). In `--watch` mode a failing build is reported and the watcher keeps running.
+
 **Example:**
+
 ```sh
-deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist \
+npx @marianmeres/emde --indir src --outdir dist \
   --layouts ./my-layouts --layouts ./shared --force --verbose
 ```
+
+**Programmatic:** `import cli from "@marianmeres/emde/cli"`; `await cli(args?)` runs the
+CLI with `args` (default: the process arguments) and sets `process.exitCode` instead of
+exiting.
 
 ---
 
@@ -115,13 +140,24 @@ deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist \
 
 `helpers.js` exports cascade root → leaf, with deeper directories taking precedence.
 
+Each `helpers.js` is imported from its place in the source tree, as an ordinary module of
+your project: it may import installed packages (on Deno, through your import map) and
+modules relative to it. A rebuild in the same process (watch mode) re-imports a
+`helpers.js` whose content changed; the modules it imports stay cached.
+
+### Page order
+
+Pages are discovered depth-first, the directories of each level in name order (code-unit
+order: digits before uppercase before lowercase). `_pages`, `children()`, `siblings()` and
+`sitemap()` follow that order, so the output is the same on every machine.
+
 ### Strict YAML parsing
 
 A malformed `meta.yaml` (or frontmatter, with `strict: true`) is fatal — the build throws an `AggregateError` listing affected pages. There is no warn-and-continue mode.
 
 ### `--force` publish step
 
-When `force: true` (or `--force`), the destination is emptied with `emptyDirSync` and the generated output copied in. The destination directory's inode is preserved (safe for symlinks, mount points, and file watchers). All pre-existing contents of `destDir` are removed; put assets you want preserved (e.g. `CNAME`) inside `srcDir` so they are copied through.
+When `force: true` (or `--force`), the destination is emptied (each entry removed) and the generated output copied in. The destination directory's inode is preserved (safe for symlinks, mount points, and file watchers). All pre-existing contents of `destDir` are removed; put assets you want preserved (e.g. `CNAME`) inside `srcDir` so they are copied through.
 
 ### Named layouts
 
@@ -343,7 +379,7 @@ Returns Bootstrap Reboot v5.3.7 CSS as a minified string.
 
 ### `vanilla()`
 
-Returns [`@marianmeres/vanilla`](https://jsr.io/@marianmeres/vanilla) — a tiny,
+Returns [`@marianmeres/vanilla`](https://www.npmjs.com/package/@marianmeres/vanilla) — a tiny,
 zero-dependency reactive DOM library — as a single inlinable JS string (a self-contained
 IIFE that binds the library to `globalThis.vanilla`). Mirrors `reboot()`, but for JS:
 
@@ -355,12 +391,12 @@ IIFE that binds the library to `globalThis.vanilla`). Mirrors `reboot()`, but fo
 
 Client code then destructures what it needs, e.g. `const { observable, reactTo } = vanilla;`.
 Include it once per page; run wiring code after the DOM exists; inlining requires a CSP
-allowing inline scripts. The vendored bundle is regenerated from JSR with
-`deno task vendor:vanilla`. See `example/src/x/vanilla/` for a runnable demo.
+allowing inline scripts. The vendored bundle is regenerated from the pinned
+`@marianmeres/vanilla` devDependency with `pnpm run vendor:vanilla`. See `example/src/x/vanilla/` for a runnable demo.
 
 ### `tokens(schema, prefix)`
 
-Generates CSS custom properties from a design token schema. Uses [@marianmeres/design-tokens](https://jsr.io/@marianmeres/design-tokens).
+Generates CSS custom properties from a design token schema. Uses [@marianmeres/design-tokens](https://www.npmjs.com/package/@marianmeres/design-tokens).
 
 - `schema` (`ThemeSchema`) — Token schema with `light` (required) and optional `dark` mode
 - `prefix` (`string`) — CSS variable prefix (e.g. `"site-"`, `"my-"`)

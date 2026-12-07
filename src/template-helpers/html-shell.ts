@@ -1,6 +1,6 @@
 import type { Props } from "../emde.ts";
-import { htmlHead, type HtmlHeadOptions } from "./html-head.ts";
 import { esc as _esc } from "./_esc.ts";
+import { type HtmlHeadOptions, htmlHead } from "./html-head.ts";
 
 /**
  * Options for the `htmlShell` helper.
@@ -54,9 +54,7 @@ export function htmlShell(props: Props, options: HtmlShellOptions): string {
 			bodyAttrParts.push(`${key}="${_esc(value)}"`);
 		}
 	}
-	const bodyTag = bodyAttrParts.length
-		? `<body ${bodyAttrParts.join(" ")}>`
-		: "<body>";
+	const bodyTag = bodyAttrParts.length ? `<body ${bodyAttrParts.join(" ")}>` : "<body>";
 
 	return `<!DOCTYPE html>
 <html lang="${lang}">

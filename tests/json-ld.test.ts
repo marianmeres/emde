@@ -1,6 +1,7 @@
-import { assertEquals } from "@std/assert";
-import { jsonLd } from "../src/template-helpers/json-ld.ts";
+import assert from "node:assert/strict";
+import { test } from "node:test";
 import type { Page, Props } from "../src/emde.ts";
+import { jsonLd } from "../src/template-helpers/json-ld.ts";
 
 function _makePage(path: string, title: string, parent: Page | null): Page {
 	return {
@@ -12,15 +13,11 @@ function _makePage(path: string, title: string, parent: Page | null): Page {
 	};
 }
 
-function _makeProps(
-	chain: { path: string; title: string }[],
-): Props {
+function _makeProps(chain: { path: string; title: string }[]): Props {
 	// Build parent chain: first is root, last is current page
 	const pages: Page[] = [];
 	for (let i = 0; i < chain.length; i++) {
-		pages.push(
-			_makePage(chain[i].path, chain[i].title, i > 0 ? pages[i - 1] : null),
-		);
+		pages.push(_makePage(chain[i].path, chain[i].title, i > 0 ? pages[i - 1] : null));
 	}
 	const current = pages[pages.length - 1];
 	const _pages: Record<string, Page> = {};
@@ -36,20 +33,20 @@ function _makeProps(
 	};
 }
 
-Deno.test("jsonLd - returns empty without siteUrl", () => {
+test("jsonLd - returns empty without siteUrl", () => {
 	const props = _makeProps([
 		{ path: "/", title: "Home" },
 		{ path: "/about", title: "About" },
 	]);
-	assertEquals(jsonLd(props), "");
+	assert.deepStrictEqual(jsonLd(props), "");
 });
 
-Deno.test("jsonLd - returns empty on root (single breadcrumb)", () => {
+test("jsonLd - returns empty on root (single breadcrumb)", () => {
 	const props = _makeProps([{ path: "/", title: "Home" }]);
-	assertEquals(jsonLd(props, { siteUrl: "https://example.com" }), "");
+	assert.deepStrictEqual(jsonLd(props, { siteUrl: "https://example.com" }), "");
 });
 
-Deno.test("jsonLd - generates BreadcrumbList for nested page", () => {
+test("jsonLd - generates BreadcrumbList for nested page", () => {
 	const props = _makeProps([
 		{ path: "/", title: "Home" },
 		{ path: "/blog", title: "Blog" },
@@ -57,8 +54,8 @@ Deno.test("jsonLd - generates BreadcrumbList for nested page", () => {
 	]);
 	const html = jsonLd(props, { siteUrl: "https://example.com" });
 
-	assertEquals(html.includes("application/ld+json"), true);
-	assertEquals(html.includes("BreadcrumbList"), true);
+	assert.deepStrictEqual(html.includes("application/ld+json"), true);
+	assert.deepStrictEqual(html.includes("BreadcrumbList"), true);
 
 	// Parse out the JSON (unescape the HTML entities first)
 	const jsonStr = html
@@ -69,20 +66,20 @@ Deno.test("jsonLd - generates BreadcrumbList for nested page", () => {
 		.replace(/&gt;/g, ">");
 
 	const data = JSON.parse(jsonStr);
-	assertEquals(data["@type"], "BreadcrumbList");
-	assertEquals(data.itemListElement.length, 3);
-	assertEquals(data.itemListElement[0].name, "Home");
-	assertEquals(data.itemListElement[0].position, 1);
-	assertEquals(data.itemListElement[0].item, "https://example.com//");
-	assertEquals(data.itemListElement[2].name, "First Post");
-	assertEquals(data.itemListElement[2].position, 3);
-	assertEquals(
+	assert.deepStrictEqual(data["@type"], "BreadcrumbList");
+	assert.deepStrictEqual(data.itemListElement.length, 3);
+	assert.deepStrictEqual(data.itemListElement[0].name, "Home");
+	assert.deepStrictEqual(data.itemListElement[0].position, 1);
+	assert.deepStrictEqual(data.itemListElement[0].item, "https://example.com//");
+	assert.deepStrictEqual(data.itemListElement[2].name, "First Post");
+	assert.deepStrictEqual(data.itemListElement[2].position, 3);
+	assert.deepStrictEqual(
 		data.itemListElement[2].item,
 		"https://example.com/blog/post-1/",
 	);
 });
 
-Deno.test("jsonLd - escaped < and > round-trip cleanly through JSON.parse", () => {
+test("jsonLd - escaped < and > round-trip cleanly through JSON.parse", () => {
 	const props = _makeProps([
 		{ path: "/", title: "Home" },
 		{ path: "/math", title: "5 < 10 & 10 > 5" },
@@ -94,15 +91,15 @@ Deno.test("jsonLd - escaped < and > round-trip cleanly through JSON.parse", () =
 	const jsonStr = html
 		.replace(/^<script type="application\/ld\+json">/, "")
 		.replace(/<\/script>$/, "");
-	assertEquals(jsonStr.includes("<"), false);
-	assertEquals(jsonStr.includes(">"), false);
+	assert.deepStrictEqual(jsonStr.includes("<"), false);
+	assert.deepStrictEqual(jsonStr.includes(">"), false);
 
 	// JSON.parse must restore the exact original characters.
 	const data = JSON.parse(jsonStr);
-	assertEquals(data.itemListElement[1].name, "5 < 10 & 10 > 5");
+	assert.deepStrictEqual(data.itemListElement[1].name, "5 < 10 & 10 > 5");
 });
 
-Deno.test("jsonLd - escapes </script> safely", () => {
+test("jsonLd - escapes </script> safely", () => {
 	const props = _makeProps([
 		{ path: "/", title: "Home" },
 		{ path: "/x", title: "</script><script>alert(1)</script>" },
@@ -113,23 +110,23 @@ Deno.test("jsonLd - escapes </script> safely", () => {
 	const jsonStr = html
 		.replace(/^<script type="application\/ld\+json">/, "")
 		.replace(/<\/script>$/, "");
-	assertEquals(jsonStr.includes("</script>"), false);
+	assert.deepStrictEqual(jsonStr.includes("</script>"), false);
 
 	// And must still parse to the original string.
 	const data = JSON.parse(jsonStr);
-	assertEquals(
+	assert.deepStrictEqual(
 		data.itemListElement[1].name,
 		"</script><script>alert(1)</script>",
 	);
 });
 
-Deno.test("jsonLd - two breadcrumbs (direct child of root)", () => {
+test("jsonLd - two breadcrumbs (direct child of root)", () => {
 	const props = _makeProps([
 		{ path: "/", title: "Home" },
 		{ path: "/about", title: "About" },
 	]);
 	const html = jsonLd(props, { siteUrl: "https://example.com" });
-	assertEquals(html.includes("BreadcrumbList"), true);
+	assert.deepStrictEqual(html.includes("BreadcrumbList"), true);
 
 	const jsonStr = html
 		.replace(/<script type="application\/ld\+json">/, "")
@@ -139,5 +136,5 @@ Deno.test("jsonLd - two breadcrumbs (direct child of root)", () => {
 		.replace(/&gt;/g, ">");
 
 	const data = JSON.parse(jsonStr);
-	assertEquals(data.itemListElement.length, 2);
+	assert.deepStrictEqual(data.itemListElement.length, 2);
 });

@@ -1,14 +1,14 @@
 import type { Props } from "../emde.ts";
-import type { SeoConfig } from "./seo.ts";
-import type { HreflangConfig } from "./hreflang.ts";
-import type { JsonLdConfig } from "./json-ld.ts";
-import type { ThemeSchema } from "./tokens.ts";
-import { reboot } from "./reboot.ts";
-import { seoMeta } from "./seo.ts";
-import { hreflang } from "./hreflang.ts";
-import { jsonLd } from "./json-ld.ts";
-import { tokens, tokensWithReboot } from "./tokens.ts";
 import { esc as _esc } from "./_esc.ts";
+import type { HreflangConfig } from "./hreflang.ts";
+import { hreflang } from "./hreflang.ts";
+import type { JsonLdConfig } from "./json-ld.ts";
+import { jsonLd } from "./json-ld.ts";
+import { reboot } from "./reboot.ts";
+import type { SeoConfig } from "./seo.ts";
+import { seoMeta } from "./seo.ts";
+import type { ThemeSchema } from "./tokens.ts";
+import { tokens, tokensWithReboot } from "./tokens.ts";
 
 /**
  * Configuration for a `<script>` tag in the document head.
@@ -102,9 +102,7 @@ export function htmlHead(props: Props, options?: HtmlHeadOptions): string {
 
 	// charset + viewport (always)
 	parts.push('<meta charset="utf-8" />');
-	parts.push(
-		'<meta name="viewport" content="width=device-width, initial-scale=1" />',
-	);
+	parts.push('<meta name="viewport" content="width=device-width, initial-scale=1" />');
 
 	// title (only if no seo option — seoMeta generates its own <title>)
 	if (!o.seo) {

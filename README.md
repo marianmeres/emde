@@ -1,9 +1,10 @@
 # @marianmeres/emde
 
+[![NPM](https://img.shields.io/npm/v/@marianmeres/emde)](https://www.npmjs.com/package/@marianmeres/emde)
 [![JSR](https://jsr.io/badges/@marianmeres/emde)](https://jsr.io/@marianmeres/emde)
-[![License](https://img.shields.io/github/license/marianmeres/emde)](LICENSE)
+[![License](https://img.shields.io/npm/l/@marianmeres/emde)](LICENSE)
 
-Simple, directory-based, markdown-to-HTML static site generator for Deno.
+Simple, directory-based, markdown-to-HTML static site generator for Node.js (24.12+).
 
 Works out-of-the-box with no configuration, while still being fully extensible when needed.
 
@@ -14,7 +15,7 @@ Works out-of-the-box with no configuration, while still being fully extensible w
 - YAML frontmatter and `meta.yaml` support with hierarchical merging
 - Customizable layouts using lodash/EJS templates, with cascade up the directory tree
 - Named layouts resolved by `meta.layout` from your `--layouts` / `options.layouts` directories (copy-paste starter layouts live in [`example-layouts/layouts/`](./example-layouts/layouts/))
-- Built-in template helpers for navigation, breadcrumbs, sitemaps, SEO, hreflang, JSON-LD, design tokens (incl. bundled themes by name), full `<head>` / document shells, and inlining [`@marianmeres/vanilla`](https://jsr.io/@marianmeres/vanilla) for client-side reactivity
+- Built-in template helpers for navigation, breadcrumbs, sitemaps, SEO, hreflang, JSON-LD, design tokens (incl. bundled themes by name), full `<head>` / document shells, and inlining [`@marianmeres/vanilla`](https://www.npmjs.com/package/@marianmeres/vanilla) for client-side reactivity
 - Watch mode (`--watch`) with debounced, serialized rebuilds
 - Hidden content support (directories starting with `_` or `.`)
 - Automatic `node_modules` exclusion
@@ -22,11 +23,17 @@ Works out-of-the-box with no configuration, while still being fully extensible w
 ## Installation
 
 ```sh
-# Run directly from JSR
-deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist
+# Run without installing
+npx @marianmeres/emde --indir src --outdir dist
 
-# Or add to your project
-deno add jsr:@marianmeres/emde
+# Or add it to your project (then call `emde` from package.json scripts)
+npm install @marianmeres/emde
+```
+
+On Deno, it is also published to JSR:
+
+```sh
+deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist
 ```
 
 ## Quick Start
@@ -34,16 +41,20 @@ deno add jsr:@marianmeres/emde
 ### CLI Usage
 
 ```sh
-deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist --verbose
+npx @marianmeres/emde --indir src --outdir dist --verbose
 ```
 
 Options:
+
 - `--indir` - Source directory containing markdown files (required)
 - `--outdir` - Destination directory for generated HTML (required)
 - `--force` - Empty and rewrite a non-empty destination directory
 - `--verbose` - Show progress for each page
 - `--watch` - Rebuild on file changes in `--indir` and `--layouts` (debounced)
 - `--layouts` - Extra layout directory; repeat for multiple (left-to-right priority)
+
+Exit code `0` on success, `1` when the build fails, `2` on an unknown option or a
+missing option value.
 
 ### Programmatic Usage
 
@@ -195,10 +206,18 @@ Use in templates:
 <p><%= _helpers.truncate(page.meta.description, 150) %></p>
 ```
 
+`helpers.js` is an ordinary module of your project, imported from where it lives in the
+source tree: it can import packages installed in your project and modules next to it
+(`import { x } from "./_lib/x.js"`; a `_`-prefixed directory is a good home for them,
+though like any non-page directory it is copied to the output). In watch mode an edited
+`helpers.js` is picked up on the next rebuild; a module it imports is not, until the
+process restarts. Node prints a one-time warning for ES module syntax when your
+`package.json` has no `"type": "module"`.
+
 ## Design Tokens
 
 emde includes built-in support for
-[@marianmeres/design-tokens](https://jsr.io/@marianmeres/design-tokens) — a structured
+[@marianmeres/design-tokens](https://www.npmjs.com/package/@marianmeres/design-tokens) — a structured
 color theming system that generates CSS custom properties from a token schema.
 
 Two template helpers are available:
@@ -211,7 +230,7 @@ Two template helpers are available:
 ### Token schema
 
 The schema follows the same mental model as
-[@marianmeres/stuic](https://jsr.io/@marianmeres/stuic): colors are split into
+[@marianmeres/stuic](https://www.npmjs.com/package/@marianmeres/stuic): colors are split into
 **intent** (what the color means) and **role** (what the color does).
 
 ```js
@@ -375,7 +394,7 @@ colors).
 
 ## Client-side reactivity
 
-The `vanilla()` helper returns [`@marianmeres/vanilla`](https://jsr.io/@marianmeres/vanilla)
+The `vanilla()` helper returns [`@marianmeres/vanilla`](https://www.npmjs.com/package/@marianmeres/vanilla)
 — a tiny, zero-dependency reactive DOM library — as a single inlinable JS string,
 mirroring how `reboot()` inlines CSS. Drop it into the `<head>`; it binds the library to
 `globalThis.vanilla`:
@@ -409,7 +428,8 @@ shared browser cache, self-host the library as an external script instead and ca
 the URL with `versionHash()`. See [`example/src/x/vanilla/`](./example/src/x/vanilla/) for
 a runnable demo.
 
-The vendored bundle is regenerated from JSR with `deno task vendor:vanilla`.
+The vendored bundle is regenerated from the pinned `@marianmeres/vanilla` devDependency
+with `pnpm run vendor:vanilla`.
 
 ## API
 
@@ -429,7 +449,7 @@ See the [example source files](./example/src/) and the generated
 To build the example:
 
 ```sh
-deno task example:build
+pnpm run example:build
 ```
 
 ## Limitations
@@ -454,6 +474,15 @@ This is a minimal static site generator. If you need:
   pre-existing contents are removed**. Put assets you want to keep (e.g. `CNAME`,
   static images) inside `srcDir` so they are copied through.
 
+## Development
+
+```sh
+pnpm install
+pnpm test               # node:test, straight from the TypeScript source
+pnpm run ci             # typecheck + lint + test + npm smoke test (the release gate)
+pnpm run test:deno      # the same suite on Deno, against the JSR manifest (jsr.json)
+```
+
 ## License
 
-MIT
+[MIT](LICENSE)

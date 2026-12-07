@@ -4,26 +4,21 @@
  * Parses command-line arguments and runs the build pipeline.
  */
 
-import { parseArgs } from "@std/cli";
-import { bold, dim, green, red, yellow } from "@std/fmt/colors";
+import { watch } from "node:fs";
+import process from "node:process";
+import { parseArgs } from "node:util";
 import { emde } from "./mod.ts";
+import { paint } from "./utils/_colors.ts";
 
-export default async function cli(): Promise<void> {
-	const flags = parseArgs(Deno.args, {
-		boolean: ["help", "h", "force", "verbose", "watch"],
-		string: ["indir", "outdir"],
-		collect: ["layouts"],
-	});
-	const showHelp = flags.help || flags.h || !Deno.args.length;
-	const { indir, outdir, force, verbose, watch } = flags;
-	const layouts = flags.layouts as string[] | undefined;
-	if (showHelp || !indir || !outdir) {
-		// prettier-ignore
-		// deno-fmt-ignore
-		return console.log(`
-${dim("Usage:")} ${bold(`deno run -A jsr:@marianmeres/emde/cli --indir <src> --outdir <dist> [options]`)}
+function usage(): string {
+	return `
+${paint("dim", "Usage:")} ${paint("bold", "emde --indir <src> --outdir <dist> [options]")}
 
-${dim("Options:")}
+${paint("dim", "Run it with:")}
+  npx @marianmeres/emde ...
+  deno run -A jsr:@marianmeres/emde/cli ...
+
+${paint("dim", "Options:")}
   --indir <path>       Source directory containing markdown files (required)
   --outdir <path>      Destination directory for generated HTML (required)
   --force              Overwrite a non-empty destination directory
@@ -32,37 +27,76 @@ ${dim("Options:")}
   --layouts <path>     Extra layout directory (repeat for multiple, priority left→right)
   --help, -h           Show this help
 
-${dim("Example:")}
-  ${bold("deno run -A jsr:@marianmeres/emde/cli --indir src --outdir dist \\")}
-    ${bold("--layouts ./my-layouts --layouts ./shared --force --verbose")}
-`);
+${paint("dim", "Example:")}
+  ${paint("bold", "npx @marianmeres/emde --indir src --outdir dist \\")}
+    ${paint("bold", "--layouts ./my-layouts --layouts ./shared --force --verbose")}
+`;
+}
+
+function parse(args: string[]) {
+	return parseArgs({
+		args,
+		options: {
+			help: { type: "boolean", short: "h", default: false },
+			force: { type: "boolean", default: false },
+			verbose: { type: "boolean", default: false },
+			watch: { type: "boolean", default: false },
+			indir: { type: "string" },
+			outdir: { type: "string" },
+			layouts: { type: "string", multiple: true },
+		},
+		strict: true,
+		allowPositionals: false,
+	});
+}
+
+/**
+ * Runs the CLI with `args` (default: the process arguments).
+ *
+ * Sets `process.exitCode` instead of exiting: 0 on success, 1 when the build fails,
+ * 2 on invalid arguments (an unknown option, a positional argument, a missing option
+ * value). Missing `--indir` / `--outdir` prints the usage. With `--watch` the returned
+ * promise does not resolve: a failing build is reported and the watcher keeps running.
+ */
+export default async function cli(args: string[] = process.argv.slice(2)): Promise<void> {
+	let flags: ReturnType<typeof parse>["values"];
+	try {
+		flags = parse(args).values;
+	} catch (e: any) {
+		console.error(paint("red", `${e?.message ?? e}`, process.stderr));
+		console.error("Run with --help for usage.");
+		process.exitCode = 2;
+		return;
 	}
 
-	async function build() {
-		const start = Date.now();
-		await emde(indir!, outdir!, { verbose, force, layouts });
-		console.log(green(`OK in ${Date.now() - start}ms`));
+	const { indir, outdir, force, verbose, watch: watchMode, layouts } = flags;
+	if (flags.help || !args.length || !indir || !outdir) {
+		console.log(usage());
+		return;
 	}
+
+	const build = async () => {
+		const start = Date.now();
+		await emde(indir, outdir, { verbose, force, layouts });
+		console.log(paint("green", `OK in ${Date.now() - start}ms`));
+	};
 
 	try {
 		await build();
 	} catch (e: any) {
-		if (!watch) {
-			console.error(red(`${e}`));
-			Deno.exit(1);
+		if (!watchMode) {
+			console.error(paint("red", `${e}`, process.stderr));
+			process.exitCode = 1;
+			return;
 		}
-		console.error(red(`Build error: ${e}`));
+		console.error(paint("red", `Build error: ${e}`, process.stderr));
 	}
 
-	if (!watch) {
-		Deno.exit(0);
-	}
+	if (!watchMode) return;
 
 	// Watch mode
-	const watchPaths = [indir!, ...(layouts ?? [])];
-	console.log(
-		yellow(`\nWatching for changes: ${watchPaths.join(", ")}`),
-	);
+	const watchPaths = [indir, ...(layouts ?? [])];
+	console.log(paint("yellow", `\nWatching for changes: ${watchPaths.join(", ")}`));
 
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let building = false;
@@ -77,10 +111,10 @@ ${dim("Example:")}
 		}
 		building = true;
 		try {
-			console.log(dim(`\nChange detected, rebuilding...`));
+			console.log(paint("dim", `\nChange detected, rebuilding...`));
 			await build();
 		} catch (e: any) {
-			console.error(red(`Build error: ${e}`));
+			console.error(paint("red", `Build error: ${e}`, process.stderr));
 		} finally {
 			building = false;
 			if (pending) {
@@ -90,15 +124,20 @@ ${dim("Example:")}
 		}
 	}
 
-	const watcher = Deno.watchFs(watchPaths);
-	for await (const event of watcher) {
-		if (event.kind === "access") continue;
-		clearTimeout(debounceTimer);
-		debounceTimer = setTimeout(rebuild, 300);
+	// The watchers keep the process alive until it is interrupted.
+	for (const path of watchPaths) {
+		watch(path, { recursive: true }, () => {
+			clearTimeout(debounceTimer);
+			debounceTimer = setTimeout(rebuild, 300);
+		});
 	}
+	await new Promise<never>(() => {});
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
+// Run as a CLI when this module is the program entrypoint: the JSR `./cli` export, as
+// `deno run -A jsr:@marianmeres/emde/cli` executes it, or `node src/cli.ts`. The npm
+// `emde` bin is src/bin.ts.
 if (import.meta.main) {
-	cli();
+	await cli();
 }

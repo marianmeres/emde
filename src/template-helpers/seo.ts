@@ -30,11 +30,7 @@ function _tag(tag: string, attrs: Record<string, string | undefined>): string {
 	return `<${tag} ${parts.join(" ")} />`;
 }
 
-function _meta(
-	nameAttr: string,
-	name: string,
-	content: string | undefined,
-): string {
+function _meta(nameAttr: string, name: string, content: string | undefined): string {
 	if (!content) return "";
 	return _tag("meta", { [nameAttr]: name, content });
 }
@@ -82,9 +78,10 @@ export function seoMeta(props: Props, config?: SeoConfig): string {
 	const image = meta.image || defaultImage;
 	const ogType = meta["og:type"] || "website";
 	const canonical = siteUrl ? `${siteUrl}${page.path}/` : undefined;
-	const imageUrl = image && siteUrl && !image.startsWith("http")
-		? `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`
-		: image;
+	const imageUrl =
+		image && siteUrl && !image.startsWith("http")
+			? `${siteUrl}${image.startsWith("/") ? "" : "/"}${image}`
+			: image;
 
 	// Build full title
 	let fullTitle: string | undefined;

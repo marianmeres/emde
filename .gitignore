@@ -1,3 +1,26 @@
-tests/tmp/*
-.claude
+node_modules/
+# root only: example/dist and example-layouts/dist are committed (the built example sites)
+/dist/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+# pnpm's lockfile is the one committed; another installer must not add a second
+package-lock.json
+npm-shrinkwrap.json
+bun.lock
+bun.lockb
+yarn.lock
+deno.lock
+
 tmp/*
+!tmp/.gitkeep
+tests/tmp/*
+*.log
+
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json

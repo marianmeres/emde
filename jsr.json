@@ -1,0 +1,36 @@
+{
+  "name": "@marianmeres/emde",
+  "exports": {
+    ".": "./src/mod.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "imports": {
+    "@marianmeres/design-tokens": "jsr:@marianmeres/design-tokens@^1.8.0",
+    "@marianmeres/item-collection": "jsr:@marianmeres/item-collection@^1.4.2",
+    "js-yaml": "npm:js-yaml@^4.3.2",
+    "lodash": "npm:lodash@^4.18.1",
+    "marked": "npm:marked@^18.0.5"
+  },
+  "nodeModulesDir": "none",
+  "compilerOptions": {
+    "lib": ["deno.window"]
+  },
+  "publish": {
+    "include": [
+      "src/**/*.ts",
+      "tests/**",
+      "tests/fixtures/src-a/foo/.ignored/**",
+      "example/**",
+      "example-layouts/**",
+      "README.md",
+      "API.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "LICENSE",
+      "mcp-include.txt",
+      ".editorconfig",
+      ".prettierignore"
+    ],
+    "exclude": ["src/bin.ts"]
+  }
+}
